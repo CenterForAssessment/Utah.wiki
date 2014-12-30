@@ -1,6 +1,6 @@
 ### 2013 SGP Analyses
 
-For the 2013 Hawaii analyses, SGP are being calculated for 2011, 2012 and 2013.
+For the 2013 Utah analyses, SGP are being calculated for 2011, 2012 and 2013.
 
 ```R
 #############################################################################
