@@ -8,7 +8,8 @@ Data analysis is conducted using the [R Software Environment](http://www.r-proje
 6. [```outputSGP```](https://github.com/CenterForAssessment/SGP/blob/master/R/outputSGP.R)
 
 Because these steps are almost always conducted simultaneously, the [SGP Package](http://www.sgp.io) has wrapper functions 
-[```abcSGP```](https://github.com/CenterForAssessment/SGP/blob/master/R/abcSGP.R) and [```updateSGP```](https://github.com/CenterForAssessment/SGP/blob/master/R/updateSGP.R) 
+[`abcSGP`](https://github.com/CenterForAssessment/SGP/blob/master/R/abcSGP.R) and 
+[```updateSGP```](https://github.com/CenterForAssessment/SGP/blob/master/R/updateSGP.R) 
 that "wrap" the above 6 steps into a single function call and simplify the source code associated with the analysis.
 
 For annual state testing systems like Utah, SGP analyses are conducted each year using a similar script. Links to the annual data analysis scripts and accompanying 

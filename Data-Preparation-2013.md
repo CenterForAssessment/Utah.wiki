@@ -1,7 +1,7 @@
-### Data Preparation of 2013 HSA Data
+### Data Preparation of 2013 CRT Data
 
-In the source code below, the data supplied by the Utah State Office of Education is an .Rdata file Utah_Data_LONG.Rdata and is located in the folder from which the data is called. 
-Following the data being read into R, the data is cleaned up variable by variable to ensure that it matches previously established data naming conventions. 
+In the source code below, the data supplied by the Utah State Office of Education (USOE) is an .Rdata file Utah_Data_LONG.Rdata. Following the
+data being read into R, the data is cleaned up variable by variable to ensure that it matches previously established data naming conventions. 
 
 ```R
 ##########################################################
@@ -38,19 +38,21 @@ table(Utah_Data_LONG$ACHIEVEMENT_LEVEL, exclude=NULL)
 table(Utah_Data_LONG$ACHIEVEMENT_LEVEL_FULL, exclude=NULL)
 
 ###  Clean up the ETHNICITY Lables
-levels(Utah_Data_LONG$ETHNICITY) <- c("African American", "African American", "American Indian", "Asian", "White", "Hispanic/Latino", "Hispanic/Latino", "Multiple Races", "Pacific Islander", "Unknown", "White")
+levels(Utah_Data_LONG$ETHNICITY) <- c("African American", "African American", "American Indian", "Asian", 
+	"White", "Hispanic/Latino", "Hispanic/Latino", "Multiple Races", "Pacific Islander", "Unknown", "White")
 
 ###  Save data object.
 save(Utah_Data_LONG, file="Utah_Data_LONG-2013_FINAL.Rdata")
 ```
 
-Note that the naming conventions associated with Utah data provided by the DOE and the naming conventions used by the SGP Package are different. The
-[SGP Package](http://www.sgp.io) accommodates different state data naming conventions through the use of a meta-data lookup table
-embedded within the [SGPstateData](https://github.com/CenterForAssessment/SGPstateData) Rdata object in the package. The variable name lookup table for 
-Utah is shown below with **names.provided** giving the state specific names, **names.sgp** the SGP Package specific names, **names.type** giving the type 
-associated with the variable which is used within [```summarizeSGP```](https://github.com/CenterForAssessment/SGP/blob/master/R/summarizeSGP.R) to construct 
-group summaries, **names.info** providing meta-data associated with the variable, and **names.output** a Boolean indicator of whether variable should be used
-with [```summarizeSGP```](https://github.com/CenterForAssessment/SGP/blob/master/R/summarizeSGP.R).
+Note that the naming conventions associated with Utah data provided by USOE perfectly conform to the naming conventions used by the SGP Package. 
+Although the [SGP Package](http://www.sgp.io) accommodates different state data naming conventions through the use of a meta-data lookup table embedded 
+within the [SGPstateData](https://github.com/CenterForAssessment/SGPstateData) Rdata object in the package, this is not necessary for Utah because the 
+naming conventions have been established in the original `SQL` data pull from the USOE data warehouse (code and process not described here). The variable 
+name lookup table for Utah is shown below with **names.provided** giving the state specific names, **names.sgp** the SGP Package specific names, **names.type** 
+giving the type associated with the variable which is used within [`summarizeSGP`](https://github.com/CenterForAssessment/SGP/blob/master/R/summarizeSGP.R) 
+to construct group summaries, **names.info** providing meta-data associated with the variable, and **names.output** a Boolean indicator of whether variable 
+should be used with [`summarizeSGP`](https://github.com/CenterForAssessment/SGP/blob/master/R/summarizeSGP.R).
 
 |names.provided|names.sgp|names.type|names.info|names.output|
 |--------------|---------|----------|----------|------------|

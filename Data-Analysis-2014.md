@@ -1,62 +1,128 @@
 ### 2014 SGP Analyses
 
+For the 2014 Utah analyses, we are following a work flow established in previous years that includes the following 4 steps:
 
+1. Create annual SGP configurations for EOCT analyses as well as the associated norm group preferences included in SGPstateData.
+2. Conduct Grade-Level ELA, Math, Science SGP Analyses.
+3. Conduct End-of-Course Test (EOCT) SGP Analyses.
+4. Export data, and produce summaries and visualizations from the Utah_SGP object.
+
+
+#### 1. Create annual SGP configurations.
+
+Unlike grade-level analyses, EOCT analyses are specialized enough so that it is necessary to explicitly specify the analyses to be performed 
+via a configuration.  The configurations associated with the 2014 annual EOCT SGP analyses are located in the Utah Repo folder
+[SGP_CONFIG](https://github.com/CenterForAssessment/Utah/tree/master/SGP_CONFIG/EOCT/2014). The configurations are broken up into two separate 
+R scripts: [MATHEMATICS](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/EOCT/2014/MATHEMATICS.R), and
+[SCIENCE](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/EOCT/2014/SCIENCE.R).
+
+Each configuration specifies a set of parameters that defines the norm group of students to be examined.  Every potential norm group is defined by, 
+at a minimum, the progressions of content area, academic years and grade-level.  Further parameters may also be defined.  Each configuration used for 
+the Utah EOCT analyses contain these five elements:
+
+* **sgp.content.areas:** A progression of values that specifies the content areas to be looked at and their order
+* **sgp.panel.years:** The progression of the years associated with the content area progression (`sgp.content.areas`) provided in the configuration, 
+potentially allowing for skipped years, block schedules, etc.
+* **sgp.grade.sequences:** The grade progression associated with the content area and year progressions provided in the configuration. 'EOCT' 
+stands for End Of Course Test.
+* **sgp.exact.grade.progression:** A Boolean argument (set to TRUE) indicating whether to run the EXACT configuration as written (rather than 
+taking progressively restricted nested subsets of the configuration).
+* **sgp.norm.group.preference:** Because a student can potentially be analyzed by more than one configuration, this argument provides a ranking 
+specifying which SGP is preferable for being matched with the student.  ***Lower** numbers correspond with **higher** preference.*
+
+Note that `sgp.content.areas`, `sgp.panel.years`, and `sgp.grade.sequences` elements are all character strings, and their values correspond to levels found 
+in the CONTENT_AREA, YEAR, and GRADE variables in the `Utah_SGP@Data` slot respectively.  As an example, here is an excerpt from the 
+[2014 Physics configuration script](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/EOCT/2014/SCIENCE.R#L188):
 
 ```R
-# 1. APPLICATIONS AND FILES TO LOAD ON SGP SERVER (D:/SGP/)
-##### SGP documentation:
-# http://cran.r-project.org/web/packages/SGP/SGP.pdf
-##### Statistical software and development environment:
-# R
-# RStudio
-##### Input data:
-# v_sgp_longfile.sql (part of stored procedure in be_upass.acsdbstage)
-##### High level controlling code:
-# UTAH_SGP_2014.R (this file)	
-##### Valid course sequences:
-# MATHEMATICS.R
-# SCIENCE.R
-##### Knots, boundaries, cutscores, etc.:
-# SGPstateData.R (AVI: This meta-data will be included in an updated version of the SGP package)
-##### To construct individual student growth plot report:
-# MiKTeX
-#	AD_SGP_GUIDE.pdf
 
-# 2. FILES THAT WILL BE CREATED BY SGP (SGP/):
-# Utah_Data_LONG.Rdata
-# Utah_SGP.Rdata
-##### Data/
-# Utah_SGP_LONG_Data.txt
-# Utah_SGP_WIDE_Data.txt
-# SchoolView/ ["Tables used for representation in SchoolView"]
-##### Visualizations/studentGrowthPlots/
-# Default folder structure for PDF output of visualizeSGP(),
-# with one subfolder for each school labeled by school_id
-# and one file for each student labeled by ssid
+PHYSICS_2014.config <- list(
+# VIA CHEMISTRY
+	PHYSICS.2014 = list(
+		sgp.content.areas=c('SCIENCE', 'BIOLOGY', 'CHEMISTRY', 'PHYSICS'),
+		sgp.panel.years=as.character(2011:2014),
+		sgp.grade.sequences=list(c(8, 'EOCT', 'EOCT', 'EOCT')),
+		sgp.exact.grade.progression=TRUE,
+		sgp.norm.group.preference=0),
+	PHYSICS.2014 = list(
+		sgp.content.areas=c('EARTH_SCIENCE', 'BIOLOGY', 'CHEMISTRY', 'PHYSICS'),
+		sgp.panel.years=as.character(2011:2014),
+		sgp.grade.sequences=list(c('EOCT', 'EOCT', 'EOCT', 'EOCT')),
+		sgp.exact.grade.progression=TRUE,
+		sgp.norm.group.preference=1),	
+	PHYSICS.2014 = list(
+		sgp.content.areas=c('BIOLOGY', 'CHEMISTRY', 'PHYSICS'),
+		sgp.panel.years=as.character(2012:2014),
+		sgp.grade.sequences=list(c('EOCT', 'EOCT', 'EOCT')),
+		sgp.exact.grade.progression=TRUE,
+		sgp.norm.group.preference=2),
+	PHYSICS.2014 = list(
+		sgp.content.areas=c('CHEMISTRY', 'PHYSICS'),
+		sgp.panel.years=as.character(2013:2014),
+		sgp.grade.sequences=list(c('EOCT', 'EOCT')),
+		sgp.exact.grade.progression=TRUE,
+		sgp.norm.group.preference=3),
+# VIA BIOLOGY
+	PHYSICS.2014 = list(
+		sgp.content.areas=c(rep('SCIENCE',2), 'BIOLOGY', 'PHYSICS'),
+		sgp.panel.years=as.character(2011:2014),
+		sgp.grade.sequences=list(c(7:8,'EOCT','EOCT')),
+		sgp.exact.grade.progression=TRUE,
+		sgp.norm.group.preference=1),
+	PHYSICS.2014 = list(
+		sgp.content.areas=c('SCIENCE', 'BIOLOGY', 'PHYSICS'),
+		sgp.panel.years=as.character(2012:2014),
+		sgp.grade.sequences=list(c(8,'EOCT','EOCT')),
+		sgp.exact.grade.progression=TRUE,
+		sgp.norm.group.preference=2),
+	PHYSICS.2014 = list(
+		sgp.content.areas=c('SCIENCE', 'EARTH_SCIENCE', 'BIOLOGY', 'PHYSICS'),
+		sgp.panel.years=as.character(2011:2014),
+		sgp.grade.sequences=list(c(8,'EOCT','EOCT','EOCT')),
+		sgp.exact.grade.progression=TRUE,
+		sgp.norm.group.preference=1),
+	PHYSICS.2014 = list(
+		sgp.content.areas=c('EARTH_SCIENCE', 'BIOLOGY', 'PHYSICS'),
+		sgp.panel.years=as.character(2012:2014),
+		sgp.grade.sequences=list(c('EOCT','EOCT','EOCT')),
+		sgp.exact.grade.progression=TRUE,
+		sgp.norm.group.preference=2),
+	PHYSICS.2014 = list(
+		sgp.content.areas=c('BIOLOGY', 'PHYSICS'),
+		sgp.panel.years=as.character(2013:2014),
+		sgp.grade.sequences=list(c('EOCT', 'EOCT')),
+		sgp.exact.grade.progression=TRUE,
+		sgp.norm.group.preference=3)
+)
+```
 
-# 3. SET WORKING DIRECTORY
-setwd("D:/SGP")
+Configurations are R scripts that are sourced as part of the larger SGP analysis to be discussed later. In addition, the **SGPstateData** needs to be updated
+with the norm group preference embedded within the configurations. To do this, an Rdata object needs to be constructed that is embedded within SGPstateData 
+(either manually or included in the package build itself). To create the Rdata object with the norm groups preferences utilize/source the R script 
+[configToSGPNormGroup.R](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/configToSGPNormGroup.R) in the 
+[SGP_CONFIG](https://github.com/CenterForAssessment/Utah/tree/master/SGP_CONFIG) folder as follows:
 
-# 4. LOAD REQUIRED PACKAGES
-install.packages('devtools')
-require(devtools) # Provides the install function for GitHub
-install_github('centerforassessment/SGP')
-require(SGP)
-require(data.table)
+```R
+source("configToSGPNormGroup.R")
+```
 
-# 5. CONNECT TO WAREHOUSE AND EXTRACT INPUT DATA
-#    Note: This input data should consist on only the new 2014 data to be added to the data extracted in 2013.
-require(RODBC)
-dbhandle <- odbcDriverConnect('driver={SQL Server}; server=acsdbstage; database=be_upass;')
-Utah_Data_LONG_2014 <- sqlQuery(dbhandle, 'SELECT * FROM v_sgp_longfile')
-Utah_Data_LONG_2014 <- data.frame(Utah_Data_LONG_2014) # This step may be redundant?  Check the class first to see if it is already a data.frame:  class(Utah_Data_LONG_2014)
+This creates the Rdata object [UT_SGP_Norm_Group_Preference.Rdata)](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/UT_SGP_Norm_Group_Preference.Rdata)
+containing the norm group preferences (the *UT_SGP_Norm_Group_Preference* object is just a data.frame/data.table containing information about what the 
+rank ordering of the configurations are in terms of preference). 
 
-# 6. DATA CLEANING AND PREP
-#    SEE THE R SCRIPT Utah_Data_LONG_2014.R FOR DETAILS.
+The UT_SGP_Norm_Group_Preference can either be embedded into **SGPstateData** manually or submitted to the [SGP Package maintainers](https://github.com/CenterForAssessment/SGP#contributors) for inclusion in the package so that it is contained in **SGPstateData** when the package is loaded.
 
-# 7. USE updateSGP FUNCTION TO A) ADD 2014 LONG DATA TO THE EXISTING SGP (S4) DATA OBJECT (prepareSGP step) and B) PRODUCE SGP FOR GRADE-BASED TESTS (analyzeSGP step):
-load("Utah_SGP.Rdata") # This is the SGP object Andrew produced in Fall 2013 and cleaned in Utah_Data_LONG_2014.R
-load("Utah_Data_LONG_2014.Rdata") # This is the 2014 data object produced in Utah_Data_LONG_2014.R
+
+#### 2. Conduct Grade-Level SGP Analyses.
+
+Unlike the 2013 analyses, we use the `updateSGP` function to A) prepare and add the 2014 long data to the existing SGP (S4) data object (`prepareSGP` step) and B) produce SGPs for the grade-level based subjects (`analyzeSGP` step).
+
+```R
+# Load the SGP object Andrew produced in Fall 2013.
+load("Utah_SGP.Rdata") 
+
+# Load the 2014 data object
+load("Utah_Data_LONG_2014.Rdata") 
 
 Utah_SGP <- updateSGP(
 		what_sgp_object = Utah_SGP,
@@ -74,74 +140,103 @@ Utah_SGP <- updateSGP(
 		simulate.sgps=FALSE,
 		save.intermediate.results=FALSE,
 		goodness.of.fit.print="GROB",
-		parallel.config=list(BACKEND="FOREACH", TYPE="doParallel", WORKERS=list(PERCENTILES=12)))
+		parallel.config=list(
+			BACKEND="FOREACH", TYPE="doParallel", 
+			WORKERS=list(PERCENTILES=12)))
+```
 
-# 8. LOAD 2014 EOCT FILES CONFIGURATION:
+*Note that in 2014 the **student growth projections were not produced.**  This is due to the switch from CRT to SAGE assessment programs.  
+Projections will not be available without at least one more additional year of SAGE data to form single year progression predictions.*
+
+#### 3. Conduct EOCT SGP Analyses.
+
+The EOCT analyses require that we supply the `sgp.config` argument of `analyzeSGP` as a list of desired configurations.  These were written in 
+[Step 1.](https://github.com/CenterForAssessment/Utah/wiki/Data-Analysis-2014#1-create-annual-sgp-configurations) and must now be read into `R` 
+and concatenated into a master configuration list (called `UT.config` here).
+
+```R
+
+# LOAD 2014 EOCT FILES CONFIGURATION:
 source("MATHEMATICS.R")
 source("SCIENCE.R")
 
-# 9. CONSTRUCT LIST FOR sgp.config ARGUMENT FROM CONFIGURATION FILES:
+# CONSTRUCT LIST FOR sgp.config ARGUMENT FROM CONFIGURATION FILES:
 UT.config <- c(
-EARTH_SCIENCE_2014.config, 
-BIOLOGY_2014.config, 
-CHEMISTRY_2014.config, 
-PHYSICS_2014.config,
-SEC_MATH_I_2014.config,
-SEC_MATH_II_2014.config,
-SEC_MATH_III_2014.config)
+	EARTH_SCIENCE_2014.config, 
+	BIOLOGY_2014.config, 
+	CHEMISTRY_2014.config, 
+	PHYSICS_2014.config,
+	SEC_MATH_I_2014.config,
+	SEC_MATH_II_2014.config,
+	SEC_MATH_III_2014.config)
 
-# 10. PRODUCE SGP FOR COURSE-BASED TESTS
+# PRODUCE SGP FOR COURSE-BASED TESTS
 Utah_SGP <- analyzeSGP(
-Utah_SGP,
-sgp.config=UT.config,
-simulate.sgps=FALSE,
-sgp.projections = FALSE,
-sgp.projections.lagged = FALSE,
-sgp.percentiles.baseline = FALSE,
-sgp.projections.baseline = FALSE,
-sgp.projections.lagged.baseline = FALSE,
-parallel.config=list(BACKEND="FOREACH", TYPE="doParallel", WORKERS=list(PERCENTILES=12)))
+		Utah_SGP,
+		sgp.config=UT.config,
+		simulate.sgps=FALSE,
+		sgp.projections = FALSE,
+		sgp.projections.lagged = FALSE,
+		sgp.percentiles.baseline = FALSE,
+		sgp.projections.baseline = FALSE,
+		sgp.projections.lagged.baseline = FALSE,
+		parallel.config=list(
+			BACKEND="FOREACH", TYPE="doParallel", 
+			WORKERS=list(PERCENTILES=12)))
 
 save(Utah_SGP, file="Utah_SGP.Rdata")
 
-# 11. MERGE LONG DATA WITH SGP RESULTS
+```
+
+
+#### 4. Export data, and produce summaries and visualizations from the Utah_SGP object.
+
+Finally we will combine the 2014 grade-level and EOCT results into the longitudinal data in the SGP object (`@Data`) using the 
+[`combineSGP`](https://github.com/CenterForAssessment/SGP/blob/master/R/combineSGP.R) function.  Once the results have been merged in, 
+we can produce numerous summary tables and vizualizations.  The student-level data is also ouput as pipe-delimited text files
+in both longitudinal and wide formats.
+
+
+```R
+# MERGE LONG DATA WITH SGP RESULTS
 Utah_SGP <- combineSGP(
-Utah_SGP,
-years='2014',
-sgp.projections = FALSE,
-sgp.projections.lagged = FALSE,
-sgp.percentiles.baseline = FALSE,
-sgp.projections.baseline = FALSE,
-sgp.projections.lagged.baseline = FALSE)
-# max.sgp.target.years.forward=3) # There are no lagged projections due to assessment program change
-# parallel.config=NULL # Parallel configuration only used when sgp.target.scale.scores is set to TRUE
-save(Utah_SGP, file="Utah_SGP.Rdata")
+	Utah_SGP,
+	years='2014',
+	sgp.projections = FALSE,
+	sgp.projections.lagged = FALSE,
+	sgp.percentiles.baseline = FALSE,
+	sgp.projections.baseline = FALSE,
+	sgp.projections.lagged.baseline = FALSE)
 
-# 12. CALCULATE SUMMARY STATISTICS TO BE STORED IN DATA OBJECT AND USED ELSEWHERE IN APPLICATION
+# CALCULATE SUMMARY STATISTICS TO BE STORED IN DATA OBJECT AND USED ELSEWHERE IN APPLICATION
+
 Utah_SGP <- summarizeSGP(
-Utah_SGP,
-parallel.config=list(BACKEND="FOREACH", TYPE="doParallel", WORKERS=list(SUMMARY=14)))
+	Utah_SGP,
+	parallel.config=list(
+		BACKEND="FOREACH", TYPE="doParallel", 
+		WORKERS=list(SUMMARY=14)))
+
 save(Utah_SGP, file="Utah_SGP.Rdata")
 
-# 13. EXPORT DATA FROM SGP OBJECT @Data SLOT AS PIPE-DELIMITED FILE IN VARIOUS FORMATS
-outputSGP(
-Utah_SGP,
-output.type = c("LONG_Data", "WIDE_Data"),
-outputSGP.directory = "Data")
+# EXPORT DATA FROM SGP OBJECT @Data SLOT AS PIPE-DELIMITED FILE IN VARIOUS FORMATS
 
-# 14. LOAD SGP OUTPUT INTO DATA WAREHOUSE
+outputSGP(
+	Utah_SGP,
+	output.type = c("LONG_Data", "WIDE_Data"))
+
+# LOAD SGP OUTPUT INTO DATA WAREHOUSE
 # SGP/Data/Utah_SGP_LONG_Data.txt -> be_upass.acsdbstage.sgp_raw
 
-# 15. CONSTRUCT INDIVIDUAL STUDENT REPORT (STUDENT GROWTH PLOTS)
+# CONSTRUCT INDIVIDUAL STUDENT REPORT (STUDENT GROWTH PLOTS)
 # This may be commented out in the initial run
+
 visualizeSGP(
-Utah_SGP,
-state = "UT",
-plot.types = c("studentGrowthPlot"),
-sgPlot.save.sgPlot.data = TRUE,
-sgPlot.front.page = "AD_SGP_GUIDE.pdf", # Serves as introduction to the report
-# sgPlot.cleanup = FALSE, # If not set to FALSE, all reports will be deleted on completion of run.  This should not be an issue with MiKTeX installed.
-sgPlot.produce.plots = TRUE,
-sgPlot.zip = TRUE,
-parallel.config=list(BACKEND="FOREACH", TYPE="doParallel", WORKERS=20))
+	Utah_SGP,
+	plot.types = c("studentGrowthPlot"),
+	sgPlot.save.sgPlot.data = TRUE,
+	sgPlot.front.page = "AD_SGP_GUIDE.pdf", # Serves as introduction to the report
+	sgPlot.produce.plots = TRUE,
+	sgPlot.zip = TRUE,
+	parallel.config=list(
+		BACKEND="FOREACH", TYPE="doParallel", WORKERS=20))
 ```
