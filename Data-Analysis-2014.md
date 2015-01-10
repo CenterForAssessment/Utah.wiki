@@ -1,37 +1,37 @@
 ### 2014 SGP Analyses
 
-For the 2014 Utah analyses, we are following a work flow established in previous years that includes the following 4 steps:
+For the 2014 Utah analyses, we are following a work flow established in the previous year that includes the following 4 steps:
 
-1. Create annual SGP configurations for EOCT analyses as well as the associated norm group preferences included in SGPstateData.
+1. Create annual SGP configurations for EOCT analyses as well as the associated norm group preferences included in `SGPstateData`.
 2. Conduct Grade-Level ELA, Math, Science SGP Analyses.
 3. Conduct End-of-Course Test (EOCT) SGP Analyses.
-4. Export data, and produce summaries and visualizations from the Utah_SGP object.
+4. Export data, and produce summaries and visualizations from the `Utah_SGP` object.
 
 
 #### 1. Create annual SGP configurations.
 
 Unlike grade-level analyses, EOCT analyses are specialized enough so that it is necessary to explicitly specify the analyses to be performed 
-via a configuration.  The configurations associated with the 2014 annual EOCT SGP analyses are located in the Utah Repo folder
+via a configuration.  The configurations associated with the 2014 annual EOCT SGP analyses are located in the Utah repo folder
 [SGP_CONFIG](https://github.com/CenterForAssessment/Utah/tree/master/SGP_CONFIG/EOCT/2014). The configurations are broken up into two separate 
-R scripts: [MATHEMATICS](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/EOCT/2014/MATHEMATICS.R), and
-[SCIENCE](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/EOCT/2014/SCIENCE.R).
+R scripts: [MATHEMATICS.R](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/EOCT/2014/MATHEMATICS.R), and
+[SCIENCE.R](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/EOCT/2014/SCIENCE.R).
 
 Each configuration specifies a set of parameters that defines the norm group of students to be examined.  Every potential norm group is defined by, 
-at a minimum, the progressions of content area, academic years and grade-level.  Further parameters may also be defined.  Each configuration used for 
+at a minimum, the progressions of content area, academic year and grade-level.  Other parameters may also be defined.  Each configuration used for 
 the Utah EOCT analyses contain these five elements:
 
 * **sgp.content.areas:** A progression of values that specifies the content areas to be looked at and their order
 * **sgp.panel.years:** The progression of the years associated with the content area progression (`sgp.content.areas`) provided in the configuration, 
 potentially allowing for skipped years, block schedules, etc.
-* **sgp.grade.sequences:** The grade progression associated with the content area and year progressions provided in the configuration. 'EOCT' 
-stands for End Of Course Test.
+* **sgp.grade.sequences:** The grade progression associated with the content area and year progressions provided in the configuration. **'EOCT'** 
+stands for 'End Of Course Test'.
 * **sgp.exact.grade.progression:** A Boolean argument (set to TRUE) indicating whether to run the EXACT configuration as written (rather than 
-taking progressively restricted nested subsets of the configuration).
-* **sgp.norm.group.preference:** Because a student can potentially be analyzed by more than one configuration, this argument provides a ranking 
-specifying which SGP is preferable for being matched with the student.  ***Lower** numbers correspond with **higher** preference.*
+taking progressively restricted nested subsets of the configuration if FALSE).
+* **sgp.norm.group.preference:** Because a student can potentially be analyzed using more than one configuration, this argument provides a ranking 
+specifying which SGP is preferable for being matched with the student.  *Lower numbers correspond with higher preference.*
 
 Note that `sgp.content.areas`, `sgp.panel.years`, and `sgp.grade.sequences` elements are all character strings, and their values correspond to levels found 
-in the CONTENT_AREA, YEAR, and GRADE variables in the `Utah_SGP@Data` slot respectively.  As an example, here is an excerpt from the 
+in the `CONTENT_AREA`, `YEAR`, and `GRADE` variables in the `Utah_SGP@Data` slot respectively.  As an example, here is an excerpt from the 
 [2014 Physics configuration script](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/EOCT/2014/SCIENCE.R#L188):
 
 ```R
@@ -96,8 +96,8 @@ PHYSICS_2014.config <- list(
 )
 ```
 
-Configurations are R scripts that are sourced as part of the larger SGP analysis to be discussed later. In addition, the **SGPstateData** needs to be updated
-with the norm group preference embedded within the configurations. To do this, an Rdata object needs to be constructed that is embedded within SGPstateData 
+Configurations are R scripts that are sourced as part of the larger SGP analysis to be discussed later. In addition, the `SGPstateData` needs to be updated
+with the norm group preference embedded within the configurations. To do this, an Rdata object needs to be constructed that is embedded within `SGPstateData` 
 (either manually or included in the package build itself). To create the Rdata object with the norm groups preferences utilize/source the R script 
 [configToSGPNormGroup.R](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/configToSGPNormGroup.R) in the 
 [SGP_CONFIG](https://github.com/CenterForAssessment/Utah/tree/master/SGP_CONFIG) folder as follows:
@@ -106,11 +106,13 @@ with the norm group preference embedded within the configurations. To do this, a
 source("configToSGPNormGroup.R")
 ```
 
-This creates the Rdata object [UT_SGP_Norm_Group_Preference.Rdata)](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/UT_SGP_Norm_Group_Preference.Rdata)
-containing the norm group preferences (the *UT_SGP_Norm_Group_Preference* object is just a data.frame/data.table containing information about what the 
+This creates and saves the Rdata object 
+[UT_SGP_Norm_Group_Preference.Rdata](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/UT_SGP_Norm_Group_Preference.Rdata)
+containing the norm group preferences (the `UT_SGP_Norm_Group_Preference` object is just a data.frame/data.table containing information about what the 
 rank ordering of the configurations are in terms of preference). 
 
-The UT_SGP_Norm_Group_Preference can either be embedded into **SGPstateData** manually or submitted to the [SGP Package maintainers](https://github.com/CenterForAssessment/SGP#contributors) for inclusion in the package so that it is contained in **SGPstateData** when the package is loaded.
+The `UT_SGP_Norm_Group_Preference` can either be embedded into `SGPstateData` manually or submitted to the 
+[SGP Package maintainers](https://github.com/CenterForAssessment/SGP#contributors) for inclusion in the package so that it is contained in `SGPstateData` when the package is loaded.
 
 
 #### 2. Conduct Grade-Level SGP Analyses.
@@ -145,7 +147,7 @@ Utah_SGP <- updateSGP(
 			WORKERS=list(PERCENTILES=12)))
 ```
 
-*Note that in 2014 the **student growth projections were not produced.**  This is due to the switch from CRT to SAGE assessment programs.  
+*Note that in 2014 the student growth projections were not produced. This is due to the switch from CRT to SAGE assessment programs.  
 Projections will not be available without at least one more additional year of SAGE data to form single year progression predictions.*
 
 #### 3. Conduct EOCT SGP Analyses.

@@ -2,9 +2,9 @@
 
 ### Student level data preparation
 
-In the source code below, the data supplied by the Utah State Department of Education (USOE) is cleaned and processed using a two step process:
+In the source code below, the data supplied by the Utah State Office of Education (USOE) is cleaned and processed using a two step process:
 
-  1a. In the first step the data is cleaned using the .sql script below wherein valid student records are selected based upon business rules specified in the sql code itself. The result is an exportable .csv file where VALID_CASES are unique by CONTENT_AREA, YEAR and ID.
+  1a. In the first step the data is cleaned using the .sql script below wherein valid student records are selected based upon business rules specified in the sql code itself. The result is an exportable .csv file where `VALID_CASES` are unique by `CONTENT_AREA`, `YEAR` and `ID`.
 
   1b. In the second step the clean data from step 1 is read into [R](http://www.r-project.org/) and modified slightly with regard to variable types/classes. The result is an Rdata file that is suitable for analysis with the [SGP Package](http://www.sgp.io).
 
