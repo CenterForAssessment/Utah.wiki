@@ -164,15 +164,17 @@ library(data.table)
 ### Set working directory
 
 ### Read in USOE .csv file
-Utah_Data_LONG_2014 <- fread("Data/Base_Files/SGP_Longfile_2.csv", colClasses=rep("character", 27))
+Utah_Data_LONG_2014 <- fread("Data/Base_Files/SGP_Longfile_2.csv", 
+							colClasses=rep("character", 27))
 
 ### Final cleaning needed for File Randy uploaded 11/09/14
 
 # TRANSFORM PROFICIENCY LEVEL VARIABLES TO R FACTORS
-Utah_Data_LONG_2014$ACHIEVEMENT_LEVEL <- factor(Utah_Data_LONG_2014$ACHIEVEMENT_LEVEL, levels=0:4, 
+Utah_Data_LONG_2014$ACHIEVEMENT_LEVEL <- factor(
+	Utah_Data_LONG_2014$ACHIEVEMENT_LEVEL, levels=0:4, 
 	labels=c(NA, "Level 1", "Level 2", "Level 3", "Level 4"), ordered=TRUE)
 
-Utah_Data_LONG_2014$ACHIEVEMENT_LEVEL_FULL <- Utah_Data_LONG_2014$ACHIEVEMENT_LEVEL
+Utah_Data_LONG_2014$ACHIEVEMENT_LEVEL_FULL<-Utah_Data_LONG_2014$ACHIEVEMENT_LEVEL
 
 levels(Utah_Data_LONG_2014$ACHIEVEMENT_LEVEL) <- c(NA, "BP", "BP", "P", "A")
 
@@ -244,3 +246,6 @@ should be used with [```summarizeSGP```](https://github.com/CenterForAssessment/
 |GT_STATUS|GT_STATUS|demographic|Student Gifted Talented Status|TRUE|
 |TEST_MEDIUM|TEST_MEDIUM|misc|Test medium||
 |HIGH_NEED_STATUS|HIGH_NEED_STATUS|demographic|High need status flag|TRUE|
+
+
+[Next Section: Data Analysis](https://github.com/CenterForAssessment/Utah/wiki/Data-Analysis)

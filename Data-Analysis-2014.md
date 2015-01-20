@@ -28,7 +28,8 @@ stands for 'End Of Course Test'.
 * **sgp.exact.grade.progression:** A Boolean argument (set to TRUE) indicating whether to run the EXACT configuration as written (rather than 
 taking progressively restricted nested subsets of the configuration if FALSE).
 * **sgp.norm.group.preference:** Because a student can potentially be analyzed using more than one configuration, this argument provides a ranking 
-specifying which SGP is preferable for being matched with the student.  *Lower numbers correspond with higher preference.*
+specifying which SGP is preferable and will ultimately be the SGP matched with the student in the [`combineSGP`](https://github.com/CenterForAssessment/SGP/blob/master/R/combineSGP.R) 
+step.  *Lower numbers correspond with higher preference.*
 
 Note that `sgp.content.areas`, `sgp.panel.years`, and `sgp.grade.sequences` elements are all character strings, and their values correspond to levels found 
 in the `CONTENT_AREA`, `YEAR`, and `GRADE` variables in the `Utah_SGP@Data` slot respectively.  As an example, here is an excerpt from the 
@@ -96,8 +97,8 @@ PHYSICS_2014.config <- list(
 )
 ```
 
-Configurations are R scripts that are sourced as part of the larger SGP analysis to be discussed later. In addition, the `SGPstateData` needs to be updated
-with the norm group preference embedded within the configurations. To do this, an Rdata object needs to be constructed that is embedded within `SGPstateData` 
+Configurations are `R` scripts that are sourced as part of the larger SGP analysis to be discussed later. In addition, the `SGPstateData` needs to be updated
+with the norm group preference embedded within the configurations. To do this, an Rdata object needs to be constructed and then embedded within `SGPstateData` 
 (either manually or included in the package build itself). To create the Rdata object with the norm groups preferences utilize/source the R script 
 [configToSGPNormGroup.R](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/configToSGPNormGroup.R) in the 
 [SGP_CONFIG](https://github.com/CenterForAssessment/Utah/tree/master/SGP_CONFIG) folder as follows:
@@ -240,5 +241,5 @@ visualizeSGP(
 	sgPlot.produce.plots = TRUE,
 	sgPlot.zip = TRUE,
 	parallel.config=list(
-		BACKEND="FOREACH", TYPE="doParallel", WORKERS=20))
+		BACKEND="FOREACH", TYPE="doParallel", WORKERS=14))
 ```

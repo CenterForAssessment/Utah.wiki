@@ -28,7 +28,7 @@ stands for 'End Of Course Test'.
 * **sgp.exact.grade.progression:** A Boolean argument (set to TRUE) indicating whether to run the EXACT configuration as written (rather than 
 taking progressively restricted nested subsets of the configuration if FALSE).
 * **sgp.norm.group.preference:** Because a student can potentially be analyzed using more than one configuration, this argument provides a ranking 
-specifying which SGP is preferable for being matched with the student.  *Lower numbers correspond with higher preference.*
+specifying which SGP is preferable and will ultimately be the SGP matched with the student in the `combineSGP` step.  *Lower numbers correspond with higher preference.*
 
 Note that `sgp.content.areas`, `sgp.panel.years`, and `sgp.grade.sequences` elements are all character strings, and their values correspond to levels found 
 in the `CONTENT_AREA`, `YEAR`, and `GRADE` variables in the `Utah_SGP@Data` slot respectively.  As an example, here is an excerpt from the 
@@ -57,7 +57,7 @@ ALGEBRA_II_2013.config <- list(
 ```
 
 Configurations are R scripts that are sourced as part of the larger SGP analysis to be discussed later. In addition, the `SGPstateData` needs to be updated
-with the norm group preference embedded within the configurations. To do this, an Rdata object needs to be constructed that is embedded within `SGPstateData` 
+with the norm group preference embedded within the configurations. To do this, an Rdata object needs to be constructed and then embedded within `SGPstateData` 
 (either manually or included in the package build itself). To create the Rdata object with the norm groups preferences utilize/source the R script 
 [configToSGPNormGroup.R](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/configToSGPNormGroup.R) in the 
 [SGP_CONFIG](https://github.com/CenterForAssessment/Utah/tree/master/SGP_CONFIG) folder as follows:
@@ -192,7 +192,9 @@ Utah_SGP <- analyzeSGP(Utah_SGP,
 						sgp.projections.baseline= FALSE,
 						sgp.projections.lagged.baseline=FALSE,
 						simulate.sgps=FALSE,
-						parallel.config=list(BACKEND="PARALLEL", WORKERS=list(PERCENTILES=14)))
+						parallel.config=list(
+							BACKEND="PARALLEL", 
+							WORKERS=list(PERCENTILES=14)))
 
 ```
 
@@ -214,7 +216,10 @@ Utah_SGP <- combineSGP(Utah_SGP)
 ###  		summarizeSGP  
 ##############################################################
 
-Utah_SGP <- summarizeSGP(Utah_SGP, parallel.config=list(BACKEND="PARALLEL", WORKERS=list(SUMMARY=14)))
+Utah_SGP <- summarizeSGP(Utah_SGP, 
+						parallel.config=list(
+							BACKEND="PARALLEL", 
+							WORKERS=list(SUMMARY=14)))
 
 save(Utah_SGP, file="Utah_SGP.Rdata")
 
@@ -245,3 +250,5 @@ visualizeSGP(Utah_SGP,
 		BACKEND="PARALLEL", 
 		WORKERS=list(GA_PLOTS=6)))
 ```
+
+[Next Section: 2014 Data Analysis](https://github.com/CenterForAssessment/Utah/wiki/Data-Analysis-2014)
