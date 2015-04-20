@@ -20,15 +20,11 @@ Each configuration specifies a set of parameters that defines the norm group of 
 at a minimum, the progressions of content area, academic year and grade-level.  Other parameters may also be defined.  Each configuration used for 
 the Utah EOCT analyses contain these five elements:
 
-* **sgp.content.areas:** A progression of values that specifies the content areas to be looked at and their order
-* **sgp.panel.years:** The progression of the years associated with the content area progression (`sgp.content.areas`) provided in the configuration, 
-potentially allowing for skipped years, block schedules, etc.
-* **sgp.grade.sequences:** The grade progression associated with the content area and year progressions provided in the configuration. **'EOCT'** 
-stands for 'End Of Course Test'.
-* **sgp.exact.grade.progression:** A Boolean argument (set to TRUE) indicating whether to run the EXACT configuration as written (rather than 
-taking progressively restricted nested subsets of the configuration if FALSE).
-* **sgp.norm.group.preference:** Because a student can potentially be analyzed using more than one configuration, this argument provides a ranking 
-specifying which SGP is preferable and will ultimately be the SGP matched with the student in the [`combineSGP`](https://github.com/CenterForAssessment/SGP/blob/master/R/combineSGP.R) 
+- **`sgp.content.areas`:** A progression of values that specifies the content areas to be looked at and their order
+- **`sgp.panel.years`:** The progression of the years associated with the content area progression (`sgp.content.areas`) provided in the configuration, potentially allowing for skipped years, etc.
+- **`sgp.grade.sequences`:** The grade progression associated with the content area and year progressions provided in the configuration. **'EOCT'** stands for 'End Of Course Test'.  The use of the generic *'EOCT'* allows for secondary students to be compared based on the pattern of course taking rather than being dependent upon grade-level/class-designation.
+- **`sgp.exact.grade.progression`:** A Boolean argument (set to TRUE) indicating whether to run the EXACT configuration as written (rather than taking progressively restricted nested subsets of the configuration if FALSE).
+- **`sgp.norm.group.preference`:** Because a student can potentially be included in more than one analysis/configuration, this argument provides a ranking specifying which SGP is preferable and will ultimately be the SGP matched with the student in the [`combineSGP`](https://github.com/CenterForAssessment/SGP/blob/master/R/combineSGP.R) 
 step.  *Lower numbers correspond with higher preference.*
 
 Note that `sgp.content.areas`, `sgp.panel.years`, and `sgp.grade.sequences` elements are all character strings, and their values correspond to levels found 
