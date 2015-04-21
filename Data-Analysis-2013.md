@@ -202,7 +202,7 @@ Utah_SGP <- analyzeSGP(Utah_SGP,
 
 Finally we will combine the 2011-2013 grade-level and EOCT results into the original longitudinal data in the SGP object using the 
 [`combineSGP`](https://github.com/CenterForAssessment/SGP/blob/master/R/combineSGP.R) function.  Once the results have been merged in, 
-we can produce numerous summary tables and vizualizations.  The student-level data is also ouput as pipe-delimited text files
+we can produce numerous summary tables and visualizations.  The student-level data is also output as pipe-delimited text files
 in both longitudinal and wide formats.
 
 ```R

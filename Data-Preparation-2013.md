@@ -37,7 +37,7 @@ levels(Utah_Data_LONG$ACHIEVEMENT_LEVEL) <- c(NA, "BP", "BP", "P", "A")
 table(Utah_Data_LONG$ACHIEVEMENT_LEVEL, exclude=NULL)
 table(Utah_Data_LONG$ACHIEVEMENT_LEVEL_FULL, exclude=NULL)
 
-###  Clean up the ETHNICITY Lables
+###  Clean up the ETHNICITY Labels
 levels(Utah_Data_LONG$ETHNICITY) <- c("African American", "African American", "American Indian", "Asian", 
 	"White", "Hispanic/Latino", "Hispanic/Latino", "Multiple Races", "Pacific Islander", "Unknown", "White")
 

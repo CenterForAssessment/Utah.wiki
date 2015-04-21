@@ -188,7 +188,7 @@ Utah_Data_LONG_2014$GT_STATUS <- NA
 save(Utah_Data_LONG_2014, file="Data/Utah_Data_LONG_2014.Rdata")
 
 
-###  Clean up the Demographic variable lables in the 2013 SGP object:
+###  Clean up the Demographic variable labels in the 2013 SGP object:
 
 ##  ETHNICITY
 #  Existing levels: "African American", "American Indian", "Asian", "Hispanic/Latino",
