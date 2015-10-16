@@ -1,11 +1,11 @@
 ### 2015 SGP Analyses
 
-For the 2015 Utah analyses, we are following a work flow that includes the following 4 steps:
+For the 2015 Utah analyses, we are following a work flow that includes the following 5 steps:
 
 1. Create annual SGP configurations for End-of-Grade Test (EOGT) and End-of-Course Test(EOCT) analyses
 2. Update the `SGPstateData` object in the `SGP` package.  For 2015 this includes ***a)*** updating the norm group preferences, ***b)*** adding meta-data used in the calculation of student growth percentiles and projections, including the SAGE test knots and boundaries for the cubic basis splines and the test specific proficiency cutscores, and ***c)*** adding new SAGE related meta-data for the production of individual student reports (ISRs).
 3. Conduct EOGT and EOCT SGP Analyses.
-4. Export data, and produce summaries and visualizations from the `Utah_SGP` object.
+4. Export data, and produce summaries and visualizations from the `Utah_SGP` object (including individual student reports (ISRs)).
 
 
 #### 1. Create annual SGP configurations.
@@ -18,14 +18,14 @@ Each configuration specifies a set of parameters that defines the norm group of 
 
 - **`sgp.content.areas`:** A progression of values that specifies the content areas to be looked at and their order
 - **`sgp.panel.years`:** The progression of the years associated with the content area progression (`sgp.content.areas`) provided in the configuration, potentially allowing for skipped years, etc.
-- **`sgp.grade.sequences`:** The grade progression associated with the content area and year progressions provided in the configuration. **'EOCT'** stands for 'End Of Course Test'.  The use of the generic *'EOCT'* allows for secondary students to be compared based on the pattern of course taking rather than being dependent upon grade-level/class-designation.
+- **`sgp.grade.sequences`:** The grade progression associated with the content area and year progressions provided in the configuration. *'EOCT'* stands for 'End Of Course Test'.  The use of the generic *'EOCT'* allows for secondary students to be compared based on the pattern of course taking rather than being dependent upon grade-level/class-designation.
 - **`sgp.projection.grade.sequences`:** This element is used to identify the configurations that will be used to produce straight and/or lagged student growth projections.  It can, somewhat counterintuitively, be left out or set to NULL, in which case projections will be produced and the package functions will populate the grade sequences to use based on the values provided in the `sgp.grade.sequences` element.  Alternatively, when set to "NO_PROJECTIONS", no projections will be produced.  For EOCT analyses, only configurations that correspond to the canonical course progressions can produce straight or lagged student growth projections.  The canonical progressions are codified in the `SGPstateData` (`SGPstateData[["UT"]][["SGP_Configuration"]][["content_area.projection.sequence"]]`). 
 - **`sgp.norm.group.preference`:** Because a student can potentially be included in more than one analysis/configuration, this argument provides a ranking specifying which SGP is preferable and will ultimately be the SGP matched with the student in the [`combineSGP`](https://github.com/CenterForAssessment/SGP/blob/master/R/combineSGP.R) 
 step.  ***Lower numbers correspond with higher preference.***
 
 Note that `sgp.content.areas`, `sgp.panel.years`, and `sgp.grade.sequences` elements are all character strings, and their values correspond to levels found in the `CONTENT_AREA`, `YEAR`, and `GRADE` variables in the `Utah_SGP@Data` slot respectively.  Only these three elements are needed for the EOGT analyses because they automatically fall into canonical projection sequences and there will not be any duplicates produced given the [data cleaning process](https://github.com/CenterForAssessment/Utah/wiki/Data-Preparation-2015).  
 
-As an example of the EOCT configurations, here is an excerpt from the [2015 Physics configuration script](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/EOCT/2015/SCIENCE.R):  #L188
+As an example of the EOCT configurations, here is an excerpt from the [2015 Physics configuration script](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/EOCT/2015/SCIENCE.R#L92):
 
 ```R
 
@@ -226,7 +226,7 @@ The final data analyses was conducted roughly a month after the initial analyses
 ```R
 
 ## Load the non-FAY cleaned data
-load("/media/Data/Dropbox/SGP/Utah/Data/Base_Files/Utah_Data_LONG_2015_nonFAY.Rdata")
+load("Data/Base_Files/Utah_Data_LONG_2015_nonFAY.Rdata")
 
 Utah_SGP <- updateSGP(
 	what_sgp_object=Utah_SGP,
@@ -281,7 +281,7 @@ outputSGP(Utah_SGP,
 
 ```
 
-###  ISR Production
+#####  ISR Production
 
 The following code cleans up the student (first and last) and school names provided in the data, and produces a demonstration set of student reports.  These ISRs use real Utah students' data that are randomly selected, but have their personal information (ID, name, school and district info, etc.) anonymized.
 

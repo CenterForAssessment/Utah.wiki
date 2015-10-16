@@ -4,19 +4,16 @@
 
 In the source code below, the data supplied by the Utah State Office of Education (USOE) is cleaned and processed using a two step process:
 
-  1a. In the first step the data is cleaned using the .sql script below wherein valid student records are selected based upon business rules specified in the sql code itself. The result is an exportable .csv file where each `VALID_CASE` is unique by `CONTENT_AREA`, `YEAR` and `ID`.
+  1a. In the first step the data is cleaned using the .sql script below wherein valid student records are selected based upon business rules specified in the SQL code itself. The result is an exportable .csv file where each `VALID_CASE` is unique by `CONTENT_AREA`, `YEAR` and `ID`.
+  
   1b. In the second step the clean data files from step 1a are read into [R](http://www.r-project.org/) and modified slightly with regard to variable types/classes. The result is an `.Rdata` file that is suitable for analysis with the [SGP Package](http://www.sgp.io).
 
 
 
-This year two longitudinal data files were produced.  The first was the data for students who continuously enrolled for the full 2014-2015 academic year ("FAY").  In addition to these typically included students are the academic records for non-FAY students from previous academic years (2008 to 2014), which were added in order *a)* to be used as prior scores (dependent variables) in the 2015 SGP analyses and *b)* to create 2014 SGPs for non-FAY students using the SGP coefficient matrices constructed in the [2014 analyses.](https://github.com/CenterForAssessment/Utah/wiki/Data-Analysis-2014)  The second set of data is the 2015 non-FAY student data, which is used to create 2015 SGPs using the coefficient matrices produced using *only* students who are eligible for accountability purposes.  Accordingly, steps 1a. and 1b. are repeated twice for each data set.
+This year two longitudinal data files were produced.  The first was the data for students who continuously enrolled for the full 2014-2015 academic year ("FAY") as well as the academic records for non-FAY students from previous academic years (2008 to 2014).  The non-FAY records were were also included in order to ***a)*** be used as prior scores (dependent variables) in the 2015 SGP analyses and ***b)*** to create 2014 SGPs for non-FAY students using the SGP coefficient matrices constructed in the [2014 analyses.](https://github.com/CenterForAssessment/Utah/wiki/Data-Analysis-2014)  The second set of data is the 2015 non-FAY student data, which is used to create 2015 SGPs using the coefficient matrices produced using *only* students who are eligible for accountability purposes.  Accordingly, steps 1a. and 1b. are repeated twice for each data set.
 
 
 #### Step 1a: Initial data cleaning with SQL (2015 FAY and previous years non-FAY)
-
-The two sets of `SQL` code below were provided directly from the USOE and were not modified by the Center staff in any way.  As such there is no commentary provided here regarding this code.
-
-#####  2015 FAY and previous years' non-FAY base data
 
 ```sql
 
@@ -287,7 +284,7 @@ SELECT 'VALID_CASE' AS VALID_CASE,
 #### Step 1b: Creating an R version of the cleaned data (2015 FAY and previous years non-FAY)
 
 After data has been cleaned using the above SQL script, a comma delimited text file is exported and needs to be read into 
-[`R`](http://www.r-project.org/) in order to create a `.Rdata` file that can be used for SGP calculations. The `R` code below 
+[`R`](http://www.r-project.org/) for further formatting and cleaning so that it can be used for `SGP` calculations. The `R` code below 
 reads the SGP_Longfile_2015.csv data (located in the relative folder Data/Base_Files) into `R` and tidies up the data variable by 
 variable to ensure that it matches previously established data naming conventions for subsequent analysis in the SGP package.
 
@@ -311,7 +308,7 @@ library(data.table)
 Utah_Data_LONG_2015 <- fread(
   "Data/Base_Files/SGP_Longfile_2015.csv", colClasses=rep("character", 20))
 
-#  Give variables names (no names provided in data submission - correct names and order was provided by Randy R.)
+#  Give variables names (no names provided - names and order was provided by Randy R.)
 setnames(Utah_Data_LONG_2015, c('VALID_CASE', 'SchoolYear', 'StudentID', 
   'TestSubjectID', 'TestSubject', 'SubjectArea', 'StudentGradeLevel', 
   'YEAR', 'ID', 'CONTENT_AREA', 'GRADE', 'SCALE_SCORE', 'ACHIEVEMENT_LEVEL', 
@@ -349,13 +346,13 @@ Utah_Data_LONG_2015[
 
 ##### Duplicates from previous years
 
-The original data submission included *all* student records from 2008 to 2014, not just the new non-FAY student records that needed to be added.  Thus it was necessary to identify the duplicates from the new data.  This required loading the SGP data object saved after the 2014 analyses and combining the existing longitudinal data with the new long file.  When duplicates were present, the original record was retained.  In the end, the file `Utah_Data_LONG_2015.Rdata` is produced, which includes the 2015 FAY and 2014 new non-FAY data.  The 2008-2013 data is added to the `Utah_SGP@Data` slot directly and re-saved as the new 2014 object.
+The original data submission included *all* student records from 2008 to 2014, not just the new non-FAY student records that needed to be added.  Thus it was necessary to identify the duplicates from the new data.  This required loading the SGP data object saved after the 2014 analyses and combining the existing longitudinal data with the new long file.  When duplicates were present, the original record was retained.  In the end, the file `Utah_Data_LONG_2015.Rdata` is produced, which includes the 2015 FAY and 2014 non-FAY data.  The 2008-2013 data is added to the `Utah_SGP@Data` slot directly and re-saved as the new 2014 object.
 
 ```R
 
 ### Identify duplicate and unique cases from prior years
 
-load("~Data/Utah_SGP.Rdata")
+load("Data/Utah_SGP.Rdata")
 
 UT <- copy(Utah_SGP@Data)
 setnames(UT, 
@@ -381,7 +378,7 @@ Utah_Data_LONG_2015 <- ALL_SAGE[YEAR %in% c(2014, 2015)][, names(Utah_Data_LONG_
 Utah_Data_LONG_2015 <- Utah_Data_LONG_2015[-which(YEAR == 2014 & NOTES == "Original data.")]
 
 ###  Save 2014/2015 long data object.
-save(Utah_Data_LONG_2015, file="/media/Data/Dropbox/SGP/Utah/Data/Base_Files/Utah_Data_LONG_2015.Rdata")
+save(Utah_Data_LONG_2015, file="Data/Base_Files/Utah_Data_LONG_2015.Rdata")
 
 
 ###  Add the 2008-2013 non-duplicated prior data to the existing longitudinal data file
@@ -394,7 +391,7 @@ Utah_SGP@Data[, EMH_LEVEL := NULL]
 Utah_SGP@Data[, GRADE_PRIOR := NULL]
 Utah_SGP@Data[, ACHIEVEMENT_LEVEL_PRIOR2 := NULL]
 
-save(Utah_SGP, file="/media/Data/Dropbox/SGP/Utah_SGP.Rdata")
+save(Utah_SGP, file="Data/Utah_SGP.Rdata")
 
 ```
 
