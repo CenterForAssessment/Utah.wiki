@@ -1,15 +1,15 @@
-## Data Preparation of 2014 SAGE Data
+## Data Preparation of 2015 SAGE Data
 
 ### Student level data preparation
 
 In the source code below, the data supplied by the Utah State Office of Education (USOE) is cleaned and processed using a two step process:
 
-  1a. In the first step the data is cleaned using the .sql script below wherein valid student records are selected based upon business rules specified in the sql code itself. The result is an exportable .csv file where `VALID_CASES` are unique by `CONTENT_AREA`, `YEAR` and `ID`.
-  1b. In the second step the clean data files from step 1 are read into [R](http://www.r-project.org/) and modified slightly with regard to variable types/classes. The result is an `.Rdata` file that is suitable for analysis with the [SGP Package](http://www.sgp.io).
+  1a. In the first step the data is cleaned using the .sql script below wherein valid student records are selected based upon business rules specified in the sql code itself. The result is an exportable .csv file where each `VALID_CASE` is unique by `CONTENT_AREA`, `YEAR` and `ID`.
+  1b. In the second step the clean data files from step 1a are read into [R](http://www.r-project.org/) and modified slightly with regard to variable types/classes. The result is an `.Rdata` file that is suitable for analysis with the [SGP Package](http://www.sgp.io).
 
 
 
-This year two longitudinal data files were produced.  The first was the data for students who continuously enrolled for the full 2014-2015 academic year ("FAY").  In addition to these typically included students are the academic records for non-FAY students from previous academic years (2008 to 2014), which were added in order *a)* to be used as prior scores (dependent variables) in the 2015 SGP analyses and *b)* to create 2014 SGPs for non-FAY students using the SGP coefficient matrices constructed in the 2014 analyses.  The second set of data is the 2015 non-FAY student data, which is used to create 2015 SGPs using the coefficient matrices produced from the first data set provided.  Accordingly, steps 1a. and 1b. are repeated twice for each data set
+This year two longitudinal data files were produced.  The first was the data for students who continuously enrolled for the full 2014-2015 academic year ("FAY").  In addition to these typically included students are the academic records for non-FAY students from previous academic years (2008 to 2014), which were added in order *a)* to be used as prior scores (dependent variables) in the 2015 SGP analyses and *b)* to create 2014 SGPs for non-FAY students using the SGP coefficient matrices constructed in the [2014 analyses.](https://github.com/CenterForAssessment/Utah/wiki/Data-Analysis-2014)  The second set of data is the 2015 non-FAY student data, which is used to create 2015 SGPs using the coefficient matrices produced using *only* students who are eligible for accountability purposes.  Accordingly, steps 1a. and 1b. are repeated twice for each data set.
 
 
 #### Step 1a: Initial data cleaning with SQL (2015 FAY and previous years non-FAY)
@@ -287,11 +287,11 @@ SELECT 'VALID_CASE' AS VALID_CASE,
 #### Step 1b: Creating an R version of the cleaned data (2015 FAY and previous years non-FAY)
 
 After data has been cleaned using the above SQL script, a comma delimited text file is exported and needs to be read into 
-[`R`](http://www.r-project.org/) in order to create an `R` based data set to be used for SGP calculations. The `R` script below 
+[`R`](http://www.r-project.org/) in order to create a `.Rdata` file that can be used for SGP calculations. The `R` code below 
 reads the SGP_Longfile_2015.csv data (located in the relative folder Data/Base_Files) into `R` and tidies up the data variable by 
 variable to ensure that it matches previously established data naming conventions for subsequent analysis in the SGP package.
 
-Of note, this year's original data submission (SGP_Longfile_2015.csv) was problematic in that several (40+) records contained the text "ASCENT, INC.," for several school/district names.  The additional comas created problems reading in the csv format.  These records were first fixed in an text editor (changed to "ASCENT INC.") and the file saved before successfully opening the file in `R`.
+Of note, this year's original data submission (SGP_Longfile_2015.csv) was problematic in that some records contained the text "ASCENT, INC.," for several school/district names.  The additional comas created problems reading in the csv format.  These records were first fixed in an text editor (changed to "ASCENT INC.") and the file saved before successfully opening the file in `R`.
 
 
 ```R
@@ -308,21 +308,25 @@ library(data.table)
 
 ### Read in USOE .csv file  
 
-Utah_Data_LONG_2015 <- fread("Data/Base_Files/SGP_Longfile_2015.csv", colClasses=rep("character", 20))
+Utah_Data_LONG_2015 <- fread(
+  "Data/Base_Files/SGP_Longfile_2015.csv", colClasses=rep("character", 20))
 
 #  Give variables names (no names provided in data submission - correct names and order was provided by Randy R.)
-setnames(Utah_Data_LONG_2015, c('VALID_CASE', 'SchoolYear', 'StudentID', 'TestSubjectID', 'TestSubject', 'SubjectArea', 
-  'StudentGradeLevel', 'YEAR', 'ID', 'CONTENT_AREA', 'GRADE', 'SCALE_SCORE', 'ACHIEVEMENT_LEVEL', 'DISTRICT_NUMBER', 
-  'SCHOOL_NUMBER', 'DISTRICT_NAME', 'SCHOOL_NAME', 'LAST_NAME', 'FIRST_NAME', 'SSID'))
+setnames(Utah_Data_LONG_2015, c('VALID_CASE', 'SchoolYear', 'StudentID', 
+  'TestSubjectID', 'TestSubject', 'SubjectArea', 'StudentGradeLevel', 
+  'YEAR', 'ID', 'CONTENT_AREA', 'GRADE', 'SCALE_SCORE', 'ACHIEVEMENT_LEVEL', 
+  'DISTRICT_NUMBER', 'SCHOOL_NUMBER', 'DISTRICT_NAME', 'SCHOOL_NAME', 
+  'LAST_NAME', 'FIRST_NAME', 'SSID'))
 
-#  Add the `ENROLLMENT_STATUS` variables using data.table assign by reference.  FAY data, so all are "YES"
+#  Add the `ENROLLMENT_STATUS` variables using data.table assign by reference.
 Utah_Data_LONG_2015[, SCHOOL_ENROLLMENT_STATUS := 'Enrolled School: Yes']
 Utah_Data_LONG_2015[, DISTRICT_ENROLLMENT_STATUS := 'Enrolled District: Yes']
 Utah_Data_LONG_2015[, STATE_ENROLLMENT_STATUS := 'Enrolled State: Yes']
 
 
 # Transform proficiency level variable to previously used levels (BP, P and A)
-Utah_Data_LONG_2015$ACHIEVEMENT_LEVEL <- factor(Utah_Data_LONG_2015$ACHIEVEMENT_LEVEL, levels=0:4, 
+Utah_Data_LONG_2015$ACHIEVEMENT_LEVEL <- factor(
+  Utah_Data_LONG_2015$ACHIEVEMENT_LEVEL, levels=0:4, 
   labels=c(NA, "Level 1", "Level 2", "Level 3", "Level 4"), ordered=TRUE)
 
 Utah_Data_LONG_2015$ACHIEVEMENT_LEVEL_FULL <- Utah_Data_LONG_2015$ACHIEVEMENT_LEVEL
@@ -336,14 +340,16 @@ levels(Utah_Data_LONG_2015$ACHIEVEMENT_LEVEL) <- c(NA, "BP", "BP", "P", "A")
 Utah_Data_LONG_2015[which(GRADE==2), VALID_CASE := "INVALID_CASE"]
 
 #  Fix 2014 and 2015 8th Grade Math (Labeled as "PRE_ALGEBRA")
-Utah_Data_LONG_2015[which(CONTENT_AREA=="PRE_ALGEBRA" & YEAR %in% 2014:2015), GRADE := "8"]
-Utah_Data_LONG_2015[which(CONTENT_AREA=="PRE_ALGEBRA" & YEAR %in% 2014:2015), CONTENT_AREA := "MATHEMATICS"]
+Utah_Data_LONG_2015[
+  which(CONTENT_AREA=="PRE_ALGEBRA" & YEAR %in% 2014:2015), GRADE := "8"]
+Utah_Data_LONG_2015[
+  which(CONTENT_AREA=="PRE_ALGEBRA" & YEAR %in% 2014:2015), CONTENT_AREA := "MATHEMATICS"]
 
 ```
 
 ##### Duplicates from previous years
 
-The original data submission included *all* student records from 2008 to 2014, not just the new non-FAY student records that needed to be added.  Thus it was necessary to identify the duplicates from the new data.  This required loading the 2014 SGP data object and combining the existing longitudinal data with the new long file.  When duplicates were present, the original record was retained.  In the end, the file `Utah_Data_LONG_2015.Rdata` is produced, which includes the 2015 FAY and 2014 new non-FAY data.  The 2008-2013 data is added to the `Utah_SGP@Data` slot directly and re-saved as the new 2014 object.
+The original data submission included *all* student records from 2008 to 2014, not just the new non-FAY student records that needed to be added.  Thus it was necessary to identify the duplicates from the new data.  This required loading the SGP data object saved after the 2014 analyses and combining the existing longitudinal data with the new long file.  When duplicates were present, the original record was retained.  In the end, the file `Utah_Data_LONG_2015.Rdata` is produced, which includes the 2015 FAY and 2014 new non-FAY data.  The 2008-2013 data is added to the `Utah_SGP@Data` slot directly and re-saved as the new 2014 object.
 
 ```R
 
@@ -393,6 +399,8 @@ save(Utah_SGP, file="/media/Data/Dropbox/SGP/Utah_SGP.Rdata")
 ```
 
 #### Step 1a: Initial data cleaning with SQL (2015 non-FAY)
+
+The `SQL` code below was used to create the second data set submitted to the Center for analysis.
 
 ```sql
 
@@ -671,7 +679,45 @@ SELECT v.school_year AS SchoolYear,
 
 #### Step 1b: Creating an R version of the cleaned data (2015 non-FAY)
 
-Because there were found to be some duplicates between the 2015 FAY and 2015 non-FAY data files, the 2015 non-FAY data preparation code is presented in the 2015 non-FAY data analysis section.  That is, the 2015 non-FAY data prep can not be completed until the 2015 FAY student SGP analysis has been completed.
+Because there were found to be some duplicates between the 2015 FAY and 2015 non-FAY data files, the duplicate removal process must be run with this data file as well.
+
+```R
+
+Utah_Data_LONG_2015_nonFAY <- fread(
+  "Data/Base_Files/SGP 2015 Supplemental - Missing SGP Longfile (plus nonFAY 2008-2009).csv", colClasses=rep("character", 22))
+
+Utah_Data_LONG_2015_nonFAY[, SCHOOL_ENROLLMENT_STATUS := 'Enrolled School: No']
+Utah_Data_LONG_2015_nonFAY[, DISTRICT_ENROLLMENT_STATUS := 'Enrolled District: No']
+Utah_Data_LONG_2015_nonFAY[, STATE_ENROLLMENT_STATUS := 'Enrolled State: Yes']
+
+### Final cleaning needed for file Randy uploaded
+
+# TRANSFORM PROFICIENCY LEVEL VARIABLES TO R FACTORS
+Utah_Data_LONG_2015_nonFAY$ACHIEVEMENT_LEVEL <- 
+  factor(Utah_Data_LONG_2015_nonFAY$ACHIEVEMENT_LEVEL, levels=0:4, 
+      labels=c(NA, "Level 1", "Level 2", "Level 3", "Level 4"), ordered=TRUE)
+
+Utah_Data_LONG_2015_nonFAY$ACHIEVEMENT_LEVEL_FULL <- Utah_Data_LONG_2015_nonFAY$ACHIEVEMENT_LEVEL
+
+levels(Utah_Data_LONG_2015_nonFAY$ACHIEVEMENT_LEVEL) <- c(NA, "BP", "BP", "P", "A")
+
+#  INVALIDate cases with GRADE = 2
+Utah_Data_LONG_2015_nonFAY[which(GRADE==2), VALID_CASE := "INVALID_CASE"]
+
+Utah_Data_LONG_2015_nonFAY[, NOTES := "Student Non-FAY."]
+Utah_Data_LONG_2015_nonFAY[which(YEAR != 2015), NOTES := "Provided in 2015 Non-FAY as additional prior data."]
+
+##    Final changes to Non-FAY data and Utah_SGP object
+nonFAY <- rbindlist(
+  list(UT, UT_PRIORS, Utah_Data_LONG_2015[YEAR=='2015'], Utah_Data_LONG_2015_nonFAY), fill=TRUE)
+setkeyv(nonFAY, c(key(UT), "NOTES"))
+setkeyv(nonFAY, key(UT))
+dim(nonFAY[!duplicated(nonFAY) & NOTES != 'Student Non-FAY.'])
+
+Utah_Data_LONG_2015_nonFAY <- nonFAY[!duplicated(nonFAY) & NOTES == 'Student Non-FAY.' & YEAR == '2015']
+save(Utah_Data_LONG_2015_nonFAY, file="Data/Base_Files/Utah_Data_LONG_2015_nonFAY.Rdata")
+
+```
 
 ###  Naming conventions
 
