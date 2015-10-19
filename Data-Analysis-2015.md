@@ -18,8 +18,8 @@ Each configuration specifies a set of parameters that defines the norm group of 
 
 - **`sgp.content.areas`:** A progression of values that specifies the content areas to be looked at and their order
 - **`sgp.panel.years`:** The progression of the years associated with the content area progression (`sgp.content.areas`) provided in the configuration, potentially allowing for skipped years, etc.
-- **`sgp.grade.sequences`:** The grade progression associated with the content area and year progressions provided in the configuration. *'EOCT'* stands for 'End Of Course Test'.  The use of the generic *'EOCT'* allows for secondary students to be compared based on the pattern of course taking rather than being dependent upon grade-level/class-designation.
-- **`sgp.projection.grade.sequences`:** This element is used to identify the configurations that will be used to produce straight and/or lagged student growth projections.  It can, somewhat counterintuitively, be left out or set to NULL, in which case projections will be produced and the package functions will populate the grade sequences to use based on the values provided in the `sgp.grade.sequences` element.  Alternatively, when set to "NO_PROJECTIONS", no projections will be produced.  For EOCT analyses, only configurations that correspond to the canonical course progressions can produce straight or lagged student growth projections.  The canonical progressions are codified in the `SGPstateData` (`SGPstateData[["UT"]][["SGP_Configuration"]][["content_area.projection.sequence"]]`). 
+- **`sgp.grade.sequences`:** The grade progression associated with the content area and year progressions provided in the configuration. **'EOCT'** stands for 'End Of Course Test'.  The use of the generic 'EOCT' allows for secondary students to be compared based on the pattern of course taking rather than being dependent upon grade-level/class-designation.
+- **`sgp.projection.grade.sequences`:** This element is used to identify the configurations that will be used to produce straight and/or lagged student growth projections.  It can, somewhat counterintuitively, be left out or set to NULL, in which case projections will be produced and the package functions will populate the grade sequences to use based on the values provided in the `sgp.grade.sequences` element.  Alternatively, when set to "NO_PROJECTIONS", no projections will be produced.  For EOCT analyses, only configurations that correspond to the canonical course progressions can produce straight or lagged student growth projections.  The canonical progressions are codified in `SGPstateData[["UT"]][["SGP_Configuration"]][["content_area.projection.sequence"]]`. 
 - **`sgp.norm.group.preference`:** Because a student can potentially be included in more than one analysis/configuration, this argument provides a ranking specifying which SGP is preferable and will ultimately be the SGP matched with the student in the [`combineSGP`](https://github.com/CenterForAssessment/SGP/blob/master/R/combineSGP.R) 
 step.  ***Lower numbers correspond with higher preference.***
 
@@ -67,19 +67,13 @@ PHYSICS.2015 = list( # NOT ENOUGH STUDENTS - 2015 -  ONLY 'BIOLOGY', 'PHYSICS'
 
 ##### Norm group preferences
 
-Configurations are `R` scripts that are sourced as part of the larger SGP analysis to be discussed later.  In addition, the `SGPstateData` needs to be updated
-with the norm group preference embedded within the configurations.  To do this, an Rdata object needs to be constructed and then embedded within `SGPstateData` 
-(either manually or included in the package build itself).  To create the Rdata object with the norm groups preferences utilize/source the R script 
-[configToSGPNormGroup.R](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/configToSGPNormGroup.R) in the 
-[SGP_CONFIG](https://github.com/CenterForAssessment/Utah/tree/master/SGP_CONFIG) folder as follows:
+Configurations are `R` scripts that are sourced as part of the larger SGP analysis to be discussed later.  In addition, the `SGPstateData` needs to be updated with the norm group preference embedded within the configurations.  To do this, an Rdata object needs to be constructed and then embedded within `SGPstateData` (either manually or included in the package build itself).  To create the Rdata object with the norm groups preferences utilize/source the R script [configToSGPNormGroup.R](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/configToSGPNormGroup.R) in the SGP_CONFIG folder as follows:
 
 ```R
 source("configToSGPNormGroup.R")
 ```
 
-This creates and saves the Rdata object [UT_SGP_Norm_Group_Preference.Rdata](https://github.com/CenterForAssessment/Utah/blob/master/SGP_CONFIG/UT_SGP_Norm_Group_Preference.Rdata) containing the norm group preferences (the `UT_SGP_Norm_Group_Preference` object is just a data.frame/data.table containing information about what the rank ordering of the configurations are in terms of preference). 
-
-The `UT_SGP_Norm_Group_Preference` can either be embedded into `SGPstateData` manually or, preferably, submitted to the [SGP Package maintainers](https://github.com/CenterForAssessment/SGP#contributors) for inclusion in the package so that it is contained in `SGPstateData` when the package is loaded.
+This creates and saves the Rdata object `UT_SGP_Norm_Group_Preference.Rdata` containing the norm group preferences (this object is just a data.frame/data.table containing information about what the rank ordering of the configurations are in terms of preference). It can either be embedded into `SGPstateData` manually or, preferably, submitted to the [SGP Package maintainers](https://github.com/CenterForAssessment/SGP#contributors) for inclusion in the package so that it is contained in `SGPstateData` when the package is loaded.
 
 #####  Calculation of knots and boundaries
 
@@ -100,7 +94,7 @@ The output from the code above, `sage.kbs`, is a list class object with the knot
 
 #####  SAGE Cutscores
 
-SAGE assessment cutscores were also added to the `SGPstateData`.  The cutscore data was provided to the Center for Assessment staff in 2014 and added at that time.  This year is the first year in which those values will be used.  They are required for the calculation of Student Growth Projections and ISR production.  Because the previous assessment program cutscores are not needed for the projection calculations, and the ISRs will only depict the two years of SAGE testing (i.e. no assessment transition depicted), the CRT cutscores have been commented out of the `SGPstateData` code-base.
+[SAGE assessment cutscores](https://github.com/CenterForAssessment/SGPstateData/blob/2f1362d2411a94f7e244127cdb332683a3c2ba05/SGPstateData.R#L4900) were also added to the `SGPstateData`.  The cutscore data was provided to the Center for Assessment staff in 2014 and added at that time.  This year is the first year in which those values will be used.  They are required for the calculation of Student Growth Projections and ISR production.  Because the previous assessment program cutscores are not needed for the projection calculations, and the ISRs will only depict the two years of SAGE testing (i.e. no assessment transition depicted), the CRT cutscores have been commented out of the `SGPstateData` code-base.
 
 #####  Additional meta data
 
@@ -168,7 +162,7 @@ Utah_SGP <- updateSGP(
 
 ```
 
-***Note*** *that in 2015 the student growth projections were not produced. This is due to the transition from CRT to SAGE assessment programs.  Projections will not be available without at least one more additional year of SAGE data to form single year progression predictions.*
+***Note*** *that in 2014 the student growth projections were not produced. This is due to the transition from CRT to SAGE assessment programs.  Projections will not be available without at least one more additional year of SAGE data to form single year progression predictions.*
 
 #####  2015 FAY (Accountability Eligible) Student Analyses
 
@@ -198,6 +192,9 @@ UT.config <- c(
 
 ##  Reset max.order.for.percentile to 5 again
 SGPstateData[["UT"]][["SGP_Configuration"]][["max.order.for.percentile"]] <- 5
+
+##  Reset return.prior.scale.score.standardized to TRUE.  Gets set to FALSE in above call to updateSGP
+SGPstateData[["UT"]][["SGP_Configuration"]][["return.prior.scale.score.standardized"]] <- TRUE
 
 Utah_SGP <- updateSGP(
 	what_sgp_object=Utah_SGP,
